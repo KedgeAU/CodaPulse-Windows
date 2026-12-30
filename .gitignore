@@ -30,6 +30,7 @@ artifacts/
 project.lock.json
 
 # MSIX packaging output
+AppX/
 AppPackages/
 BundleArtifacts/
 *.msix
