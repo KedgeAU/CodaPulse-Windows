@@ -1,3 +1,7 @@
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Media.Imaging;
+
 namespace CodaPulse.Models;
 
 public enum RepeatMode
@@ -77,12 +81,25 @@ public sealed class Track
 
 public sealed class Album
 {
+    private string _coverArtUrl = string.Empty;
+    private ImageSource? _cachedCoverImage;
+    private bool _coverImageResolved;
+
     public string Id { get; set; } = string.Empty;
     public string Name { get; set; } = string.Empty;
     public string Artist { get; set; } = string.Empty;
     public string ArtistId { get; set; } = string.Empty;
     public string CoverArt { get; set; } = string.Empty;
-    public string CoverArtUrl { get; set; } = string.Empty;
+    public string CoverArtUrl
+    {
+        get => _coverArtUrl;
+        set
+        {
+            _coverArtUrl = value ?? string.Empty;
+            _cachedCoverImage = null;
+            _coverImageResolved = false;
+        }
+    }
     public int SongCount { get; set; }
     public int Duration { get; set; }
     public int Year { get; set; }
@@ -91,18 +108,76 @@ public sealed class Album
 
     public string Subtitle => Year > 0 ? $"{Artist} · {Year}" : Artist;
     public string MetaLine => SongCount > 0 ? $"{SongCount} tracks · {Track.FormatTime(Duration)}" : string.Empty;
+
+    public ImageSource? CoverArtImage
+    {
+        get
+        {
+            if (!_coverImageResolved)
+            {
+                _coverImageResolved = true;
+                _cachedCoverImage = TryCreateBitmapImage(_coverArtUrl);
+            }
+            return _cachedCoverImage;
+        }
+    }
+
+    public Visibility HasCoverArtVisibility =>
+        TryCreateValidHttpUri(_coverArtUrl) is not null ? Visibility.Visible : Visibility.Collapsed;
+
+    internal static Uri? TryCreateValidHttpUri(string? url)
+    {
+        if (string.IsNullOrWhiteSpace(url)) return null;
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri)) return null;
+        return (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps) ? uri : null;
+    }
+
+    internal static ImageSource? TryCreateBitmapImage(string? url)
+    {
+        var uri = TryCreateValidHttpUri(url);
+        return uri is not null ? new BitmapImage(uri) : null;
+    }
 }
 
 public sealed class Artist
 {
+    private string _coverArtUrl = string.Empty;
+    private ImageSource? _cachedCoverImage;
+    private bool _coverImageResolved;
+
     public string Id { get; set; } = string.Empty;
     public string Name { get; set; } = string.Empty;
     public int AlbumCount { get; set; }
     public string CoverArt { get; set; } = string.Empty;
-    public string CoverArtUrl { get; set; } = string.Empty;
+    public string CoverArtUrl
+    {
+        get => _coverArtUrl;
+        set
+        {
+            _coverArtUrl = value ?? string.Empty;
+            _cachedCoverImage = null;
+            _coverImageResolved = false;
+        }
+    }
     public bool IsStarred { get; set; }
 
     public string AlbumCountText => AlbumCount == 1 ? "1 album" : $"{AlbumCount} albums";
+
+    public ImageSource? CoverArtImage
+    {
+        get
+        {
+            if (!_coverImageResolved)
+            {
+                _coverImageResolved = true;
+                _cachedCoverImage = Album.TryCreateBitmapImage(_coverArtUrl);
+            }
+            return _cachedCoverImage;
+        }
+    }
+
+    public Visibility HasCoverArtVisibility =>
+        Album.TryCreateValidHttpUri(_coverArtUrl) is not null ? Visibility.Visible : Visibility.Collapsed;
 
     public string Monogram
     {

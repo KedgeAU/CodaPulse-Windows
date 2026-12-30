@@ -10,6 +10,8 @@ public partial class App : Application
     {
         InitializeComponent();
         UnhandledException += OnUnhandledException;
+        AppDomain.CurrentDomain.UnhandledException += OnDomainUnhandledException;
+        TaskScheduler.UnobservedTaskException += OnUnobservedTaskException;
     }
 
     protected override void OnLaunched(LaunchActivatedEventArgs args)
@@ -28,7 +30,17 @@ public partial class App : Application
 
     private static void OnUnhandledException(object sender, Microsoft.UI.Xaml.UnhandledExceptionEventArgs e)
     {
-        WriteCrashLog("UnhandledException", e.Exception);
+        WriteCrashLog("XamlUnhandledException", e.Exception);
+    }
+
+    private static void OnDomainUnhandledException(object sender, System.UnhandledExceptionEventArgs e)
+    {
+        WriteCrashLog("DomainUnhandledException", e.ExceptionObject as Exception);
+    }
+
+    private static void OnUnobservedTaskException(object? sender, UnobservedTaskExceptionEventArgs e)
+    {
+        WriteCrashLog("UnobservedTaskException", e.Exception);
     }
 
     private static void WriteCrashLog(string source, Exception? ex)
@@ -38,7 +50,8 @@ public partial class App : Application
             var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "CodaPulse");
             Directory.CreateDirectory(dir);
             var logPath = Path.Combine(dir, "crash.log");
-            File.WriteAllText(logPath, $"[{DateTimeOffset.Now:O}] {source}\n{ex}\n");
+            var entry = $"[{DateTimeOffset.Now:O}] {source}\n{ex}\n{new string('-', 60)}\n";
+            File.AppendAllText(logPath, entry);
         }
         catch
         {

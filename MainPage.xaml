@@ -404,7 +404,10 @@
                                     Margin="0,0,10,10">
                                     <StackPanel Spacing="6">
                                         <Border Width="130" Height="130" CornerRadius="6" Background="{StaticResource BgBaseBrush}">
-                                            <Image Source="{x:Bind CoverArtUrl}" Stretch="UniformToFill" />
+                                            <Grid>
+                                                <FontIcon Glyph="&#xE93C;" FontSize="28" Foreground="{StaticResource TextMutedBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                <Image Source="{x:Bind CoverArtImage, TargetNullValue={x:Null}}" Visibility="{x:Bind HasCoverArtVisibility}" Stretch="UniformToFill" />
+                                            </Grid>
                                         </Border>
                                         <TextBlock
                                             Text="{x:Bind Name}"
@@ -474,7 +477,10 @@
                                                         Foreground="{StaticResource TextMutedBrush}"
                                                         HorizontalAlignment="Center" />
                                                 </StackPanel>
-                                                <Image Source="{x:Bind CoverArtUrl}" Stretch="UniformToFill" />
+                                                <Image
+                                                    Source="{x:Bind CoverArtImage, TargetNullValue={x:Null}}"
+                                                    Visibility="{x:Bind HasCoverArtVisibility}"
+                                                    Stretch="UniformToFill" />
                                             </Grid>
                                         </Border>
                                         <TextBlock
@@ -718,7 +724,10 @@
                                     Margin="0,0,10,10">
                                     <StackPanel Spacing="6">
                                         <Border Width="130" Height="130" CornerRadius="6" Background="{StaticResource BgBaseBrush}">
-                                            <Image Source="{x:Bind CoverArtUrl}" Stretch="UniformToFill" />
+                                            <Grid>
+                                                <FontIcon Glyph="&#xE93C;" FontSize="28" Foreground="{StaticResource TextMutedBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                <Image Source="{x:Bind CoverArtImage, TargetNullValue={x:Null}}" Visibility="{x:Bind HasCoverArtVisibility}" Stretch="UniformToFill" />
+                                            </Grid>
                                         </Border>
                                         <TextBlock Text="{x:Bind Name}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
                                         <TextBlock Text="{x:Bind Subtitle}" FontSize="10" Foreground="{StaticResource TextMutedBrush}" TextTrimming="CharacterEllipsis" />
