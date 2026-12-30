@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "CodaPulse (Package)": {
+      "commandName": "MsixPackage"
+    },
+    "CodaPulse (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}
