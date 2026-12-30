@@ -295,7 +295,6 @@
                                     Width="96"
                                     Minimum="0"
                                     Maximum="100"
-                                    Value="85"
                                     ValueChanged="OnVolumeChanged" />
                             </StackPanel>
                         </Grid>

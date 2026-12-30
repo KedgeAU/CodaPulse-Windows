@@ -599,7 +599,7 @@ public sealed partial class MainPage : Page
 
     private void OnVolumeChanged(object sender, Microsoft.UI.Xaml.Controls.Primitives.RangeBaseValueChangedEventArgs e)
     {
-        if (_suppressVolumeChange) return;
+        if (_suppressVolumeChange || _playback is null) return;
         _playback.Volume = e.NewValue / 100.0;
     }
 
