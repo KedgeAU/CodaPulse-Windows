@@ -1,4 +1,3 @@
-using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
 using CodaPulse.Models;
@@ -20,7 +19,7 @@ public sealed class TerminalHubSyncService : IDisposable
     private bool _isPollingCommands;
     private bool _isPushingState;
     private bool _isDisposed;
-    private long _lastLocalClaimTs;
+    private DateTimeOffset _lastLocalClaimUtc = DateTimeOffset.MinValue;
     private readonly HashSet<string> _processedCommandIds = new();
 
     public HubSessionState? RemoteSession { get; private set; }
@@ -75,12 +74,20 @@ public sealed class TerminalHubSyncService : IDisposable
         };
 
         UpdateTimerLifecycle();
+        if (_settings.HasHubConfigured)
+        {
+            _ = PollTickAsync();
+        }
     }
 
     public void SetWindowActive(bool isActive)
     {
         _isWindowActive = isActive;
         UpdateTimerLifecycle();
+        if (isActive && _settings.HasHubConfigured)
+        {
+            _ = PollTickAsync();
+        }
     }
 
     public void RefreshConfiguration()
@@ -93,6 +100,10 @@ public sealed class TerminalHubSyncService : IDisposable
             HubStatusChanged?.Invoke(false);
         }
         UpdateTimerLifecycle();
+        if (_settings.HasHubConfigured)
+        {
+            _ = PollTickAsync();
+        }
     }
 
     private void UpdateTimerLifecycle()
@@ -194,17 +205,17 @@ public sealed class TerminalHubSyncService : IDisposable
             return;
         }
 
-        if (session is null || string.IsNullOrWhiteSpace(session.DeviceId))
+        if (session is null || !session.IsActive || string.IsNullOrWhiteSpace(session.EffectiveDeviceId))
         {
             UpdateRemoteSession(null);
             return;
         }
 
-        // Another device owns the session
-        if (!string.Equals(session.DeviceId, _settings.DeviceId, StringComparison.OrdinalIgnoreCase))
+        // Another device owns the active session
+        if (!string.Equals(session.EffectiveDeviceId, _settings.DeviceId, StringComparison.OrdinalIgnoreCase))
         {
-            // If another device claimed playback more recently than our last claim while we are playing, yield cleanly
-            if (_playback.IsPlaying && session.IsPlaying && session.UpdatedAt > _lastLocalClaimTs)
+            var remoteUpdated = session.UpdatedAtUtc ?? DateTimeOffset.MinValue;
+            if (_playback.IsPlaying && session.IsPlaying && remoteUpdated > _lastLocalClaimUtc)
             {
                 _dispatcher.TryEnqueue(() => _playback.Pause());
             }
@@ -250,7 +261,8 @@ public sealed class TerminalHubSyncService : IDisposable
 
         foreach (var cmd in commands)
         {
-            if (!string.IsNullOrWhiteSpace(cmd.Id) && !_processedCommandIds.Add(cmd.Id))
+            var cmdId = cmd.EffectiveId;
+            if (!string.IsNullOrWhiteSpace(cmdId) && !_processedCommandIds.Add(cmdId))
             {
                 continue;
             }
@@ -286,23 +298,97 @@ public sealed class TerminalHubSyncService : IDisposable
                 _dispatcher.TryEnqueue(() => _playback.Previous());
                 break;
             case "seek":
-                if (cmd.Position.HasValue)
+                var seekSec = ExtractPositionSeconds(cmd);
+                if (seekSec.HasValue)
                 {
-                    var target = TimeSpan.FromSeconds(cmd.Position.Value);
+                    var target = TimeSpan.FromSeconds(seekSec.Value);
                     _dispatcher.TryEnqueue(() => _playback.Seek(target));
                 }
                 break;
             case "volume":
-                if (cmd.Volume.HasValue)
+                var vol = ExtractVolume(cmd);
+                if (vol.HasValue)
                 {
-                    var vol = cmd.Volume.Value;
-                    _dispatcher.TryEnqueue(() => _playback.Volume = vol);
+                    var v = vol.Value;
+                    _dispatcher.TryEnqueue(() => _playback.Volume = v);
                 }
                 break;
             case "load_queue":
-                await LoadRemoteQueueAsync(cmd.Queue, cmd.TrackId, cmd.QueueIndex ?? 0, cmd.Position ?? 0);
+                var qIds = ExtractQueueIds(cmd);
+                var trackId = ExtractString(cmd, "track_id") ?? cmd.TrackId;
+                var qIdx = ExtractInt(cmd, "queue_index") ?? cmd.QueueIndex ?? 0;
+                if (!string.IsNullOrWhiteSpace(trackId) && qIds.Count > 0)
+                {
+                    var found = qIds.IndexOf(trackId);
+                    if (found >= 0) qIdx = found;
+                }
+                var startSec = ExtractPositionSeconds(cmd) ?? 0.0;
+                await LoadRemoteQueueAsync(qIds, trackId, qIdx, startSec);
                 break;
         }
+    }
+
+    private static double? ExtractPositionSeconds(HubCommandPayload cmd)
+    {
+        if (cmd.PositionMs.HasValue) return cmd.PositionMs.Value / 1000.0;
+        if (cmd.Position.HasValue) return cmd.Position.Value;
+
+        if (cmd.Payload is { ValueKind: JsonValueKind.Object } p)
+        {
+            if (p.TryGetProperty("position_ms", out var ms) && ms.TryGetDouble(out var msVal)) return msVal / 1000.0;
+            if (p.TryGetProperty("position", out var sec) && sec.TryGetDouble(out var secVal)) return secVal;
+        }
+        return null;
+    }
+
+    private static double? ExtractVolume(HubCommandPayload cmd)
+    {
+        if (cmd.Volume.HasValue) return cmd.Volume.Value;
+        if (cmd.Payload is { ValueKind: JsonValueKind.Object } p &&
+            p.TryGetProperty("volume", out var v) && v.TryGetDouble(out var volVal))
+        {
+            return volVal;
+        }
+        return null;
+    }
+
+    private static List<string> ExtractQueueIds(HubCommandPayload cmd)
+    {
+        if (cmd.QueueIds is { Count: > 0 }) return cmd.QueueIds;
+        if (cmd.QueueFallback is { Count: > 0 }) return cmd.QueueFallback;
+
+        if (cmd.Payload is { ValueKind: JsonValueKind.Object } p)
+        {
+            if (p.TryGetProperty("queue_ids", out var q1) && q1.ValueKind == JsonValueKind.Array)
+            {
+                return q1.EnumerateArray().Select(e => e.GetString() ?? string.Empty).Where(s => s.Length > 0).ToList();
+            }
+            if (p.TryGetProperty("queue", out var q2) && q2.ValueKind == JsonValueKind.Array)
+            {
+                return q2.EnumerateArray().Select(e => e.GetString() ?? string.Empty).Where(s => s.Length > 0).ToList();
+            }
+        }
+        return new List<string>();
+    }
+
+    private static string? ExtractString(HubCommandPayload cmd, string key)
+    {
+        if (cmd.Payload is { ValueKind: JsonValueKind.Object } p &&
+            p.TryGetProperty(key, out var el) && el.ValueKind == JsonValueKind.String)
+        {
+            return el.GetString();
+        }
+        return null;
+    }
+
+    private static int? ExtractInt(HubCommandPayload cmd, string key)
+    {
+        if (cmd.Payload is { ValueKind: JsonValueKind.Object } p &&
+            p.TryGetProperty(key, out var el) && el.TryGetInt32(out var val))
+        {
+            return val;
+        }
+        return null;
     }
 
     private async Task LoadRemoteQueueAsync(List<string>? queueIds, string? fallbackTrackId, int queueIndex, double positionSeconds)
@@ -341,26 +427,26 @@ public sealed class TerminalHubSyncService : IDisposable
         _isPushingState = true;
         try
         {
-            var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-            if (claim) _lastLocalClaimTs = now;
+            if (claim) _lastLocalClaimUtc = DateTimeOffset.UtcNow;
 
-            var payload = new HubSessionState
+            var payload = new HubSessionPushPayload
             {
                 DeviceId = _settings.DeviceId,
                 DeviceName = _settings.DeviceName,
-                IsPlaying = _playback.IsPlaying,
+                ActiveDeviceId = _settings.DeviceId,
+                ActiveDeviceName = _settings.DeviceName,
                 TrackId = track?.Id ?? string.Empty,
                 Title = track?.Title ?? string.Empty,
                 Artist = track?.Artist ?? string.Empty,
                 Album = track?.Album ?? string.Empty,
-                CoverArt = track?.CoverArt ?? string.Empty,
-                Position = Math.Round(_playback.Position.TotalSeconds, 2),
-                Duration = Math.Round(_playback.Duration.TotalSeconds, 2),
+                ArtistId = track?.ArtistId ?? string.Empty,
+                AlbumId = track?.AlbumId ?? string.Empty,
+                QueueIds = _playback.Queue.Select(t => t.Id).Take(100).ToList(),
+                PositionMs = Math.Max(0, (long)Math.Round(_playback.Position.TotalMilliseconds)),
+                DurationMs = Math.Max(0, (long)Math.Round(_playback.Duration.TotalMilliseconds)),
+                IsPlaying = _playback.IsPlaying,
                 Volume = Math.Round(_playback.Volume, 3),
-                Queue = _playback.Queue.Select(t => t.Id).Take(100).ToList(),
-                QueueIndex = Math.Max(0, _playback.CurrentIndex),
-                Claim = claim ? true : null,
-                UpdatedAt = now
+                Claim = claim ? true : null
             };
 
             using var req = CreateRequest(HttpMethod.Post, "/api/coda/session", payload);
@@ -377,7 +463,7 @@ public sealed class TerminalHubSyncService : IDisposable
         }
     }
 
-    public async Task SendRemoteCommandAsync(string command, double? position = null, double? volume = null)
+    public async Task SendRemoteCommandAsync(string command, double? positionSeconds = null, double? volume = null)
     {
         if (!_settings.HasHubConfigured || RemoteSession is null) return;
 
@@ -385,10 +471,11 @@ public sealed class TerminalHubSyncService : IDisposable
         {
             var payload = new HubCommandPayload
             {
-                TargetDeviceId = RemoteSession.DeviceId,
+                TargetDeviceId = RemoteSession.EffectiveDeviceId,
+                FromDeviceId = _settings.DeviceId,
                 SourceDeviceId = _settings.DeviceId,
                 Command = command,
-                Position = position,
+                PositionMs = positionSeconds.HasValue ? (long)Math.Round(positionSeconds.Value * 1000.0) : null,
                 Volume = volume
             };
 
@@ -407,17 +494,17 @@ public sealed class TerminalHubSyncService : IDisposable
         var remote = RemoteSession;
         if (remote is null || !_subsonic.IsConfigured) return;
 
-        var startPos = remote.Position;
-        if (remote.IsPlaying && remote.UpdatedAt > 0)
+        var startPos = remote.PositionSeconds;
+        if (remote.IsPlaying && remote.UpdatedAtUtc is { } updatedUtc)
         {
-            var elapsed = DateTimeOffset.UtcNow.ToUnixTimeSeconds() - remote.UpdatedAt;
+            var elapsed = (DateTimeOffset.UtcNow - updatedUtc).TotalSeconds;
             if (elapsed is > 0 and < 30)
             {
                 startPos += elapsed;
             }
         }
 
-        await LoadRemoteQueueAsync(remote.Queue, remote.TrackId, remote.QueueIndex, startPos);
+        await LoadRemoteQueueAsync(remote.EffectiveQueueIds, remote.TrackId, remote.EffectiveQueueIndex, startPos);
 
         // Give local playback a moment to bind the queue, then broadcast claim: true
         await Task.Delay(150);

@@ -631,7 +631,7 @@ public sealed partial class MainPage : Page
             return;
         }
 
-        var deviceLabel = string.IsNullOrWhiteSpace(remote.DeviceName) ? remote.DeviceId : remote.DeviceName;
+        var deviceLabel = remote.EffectiveDeviceName;
         RemoteDeviceText.Text = $"Playing on {deviceLabel}";
         RemoteTrackText.Text = string.IsNullOrWhiteSpace(remote.Artist)
             ? remote.Title
