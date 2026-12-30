@@ -19,6 +19,10 @@ public sealed class AppSettingsService
     private const string KeyVolume = "Volume";
     private const string KeyIsShuffle = "IsShuffle";
     private const string KeyRepeatMode = "RepeatMode";
+    private const string KeyWindowWidthDip = "WindowWidthDip";
+    private const string KeyWindowHeightDip = "WindowHeightDip";
+    private const string KeyWindowX = "WindowX";
+    private const string KeyWindowY = "WindowY";
 
     private readonly Dictionary<string, string> _fallbackStore = new(StringComparer.OrdinalIgnoreCase);
     private readonly string _fallbackPath;
@@ -97,6 +101,30 @@ public sealed class AppSettingsService
     {
         get => Enum.TryParse<RepeatMode>(GetString(KeyRepeatMode, "Off"), out var r) ? r : RepeatMode.Off;
         set => SetString(KeyRepeatMode, value.ToString());
+    }
+
+    public int? WindowWidthDip
+    {
+        get => int.TryParse(GetString(KeyWindowWidthDip, string.Empty), out var v) && v > 0 ? v : null;
+        set => SetString(KeyWindowWidthDip, value.HasValue ? value.Value.ToString() : string.Empty);
+    }
+
+    public int? WindowHeightDip
+    {
+        get => int.TryParse(GetString(KeyWindowHeightDip, string.Empty), out var v) && v > 0 ? v : null;
+        set => SetString(KeyWindowHeightDip, value.HasValue ? value.Value.ToString() : string.Empty);
+    }
+
+    public int? WindowX
+    {
+        get => int.TryParse(GetString(KeyWindowX, string.Empty), out var v) ? v : null;
+        set => SetString(KeyWindowX, value.HasValue ? value.Value.ToString() : string.Empty);
+    }
+
+    public int? WindowY
+    {
+        get => int.TryParse(GetString(KeyWindowY, string.Empty), out var v) ? v : null;
+        set => SetString(KeyWindowY, value.HasValue ? value.Value.ToString() : string.Empty);
     }
 
     public bool HasSubsonicCredentials =>
