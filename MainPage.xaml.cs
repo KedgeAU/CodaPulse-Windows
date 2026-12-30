@@ -208,7 +208,7 @@ public sealed partial class MainPage : Page
                     await LoadAlbumsAsync(_albumSort);
                     break;
                 case "Artists":
-                    ArtistsListView.ItemsSource = await _subsonic.GetArtistsAsync();
+                    ArtistsGridView.ItemsSource = await _subsonic.GetArtistsAsync();
                     break;
                 case "Playlists":
                     PlaylistsListView.ItemsSource = await _subsonic.GetPlaylistsAsync();

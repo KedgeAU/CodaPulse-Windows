@@ -103,6 +103,24 @@ public sealed class Artist
     public bool IsStarred { get; set; }
 
     public string AlbumCountText => AlbumCount == 1 ? "1 album" : $"{AlbumCount} albums";
+
+    public string Monogram
+    {
+        get
+        {
+            if (string.IsNullOrWhiteSpace(Name)) return "♪";
+            var words = Name.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            if (words.Length >= 2)
+            {
+                return $"{char.ToUpperInvariant(words[0][0])}{char.ToUpperInvariant(words[1][0])}";
+            }
+
+            var w = words[0];
+            return w.Length >= 2
+                ? $"{char.ToUpperInvariant(w[0])}{char.ToUpperInvariant(w[1])}"
+                : char.ToUpperInvariant(w[0]).ToString();
+        }
+    }
 }
 
 public sealed class Playlist

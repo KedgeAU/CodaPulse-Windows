@@ -433,29 +433,66 @@
 
                     <TextBlock Grid.Row="0" Text="Artists" FontSize="18" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,12" />
 
-                    <ListView
-                        x:Name="ArtistsListView"
+                    <GridView
+                        x:Name="ArtistsGridView"
                         Grid.Row="1"
                         SelectionMode="None"
                         IsItemClickEnabled="True"
                         ItemClick="OnArtistItemClick">
-                        <ListView.ItemTemplate>
+                        <GridView.ItemTemplate>
                             <DataTemplate x:DataType="models:Artist">
                                 <Border
+                                    Width="148"
                                     Background="{StaticResource BgDeepBrush}"
                                     BorderBrush="{StaticResource BorderSubtleBrush}"
                                     BorderThickness="1"
-                                    CornerRadius="8"
-                                    Padding="12,10"
-                                    Margin="0,0,0,6">
-                                    <Grid>
-                                        <TextBlock Text="{x:Bind Name}" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center" />
-                                        <TextBlock Text="{x:Bind AlbumCountText}" FontSize="11" Foreground="{StaticResource TextMutedBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" />
-                                    </Grid>
+                                    CornerRadius="10"
+                                    Padding="8"
+                                    Margin="0,0,10,10">
+                                    <StackPanel Spacing="6">
+                                        <Border
+                                            Width="130"
+                                            Height="130"
+                                            CornerRadius="6"
+                                            Background="{StaticResource BgBaseBrush}"
+                                            BorderBrush="#2F354D"
+                                            BorderThickness="1">
+                                            <Grid>
+                                                <StackPanel
+                                                    VerticalAlignment="Center"
+                                                    HorizontalAlignment="Center"
+                                                    Spacing="4">
+                                                    <TextBlock
+                                                        Text="{x:Bind Monogram}"
+                                                        FontSize="30"
+                                                        FontWeight="SemiBold"
+                                                        Foreground="{StaticResource AccentPurpleBrush}"
+                                                        HorizontalAlignment="Center" />
+                                                    <FontIcon
+                                                        Glyph="&#xE77B;"
+                                                        FontSize="12"
+                                                        Foreground="{StaticResource TextMutedBrush}"
+                                                        HorizontalAlignment="Center" />
+                                                </StackPanel>
+                                                <Image Source="{x:Bind CoverArtUrl}" Stretch="UniformToFill" />
+                                            </Grid>
+                                        </Border>
+                                        <TextBlock
+                                            Text="{x:Bind Name}"
+                                            FontSize="12"
+                                            FontWeight="SemiBold"
+                                            Foreground="{StaticResource TextPrimaryBrush}"
+                                            TextTrimming="CharacterEllipsis" />
+                                        <TextBlock
+                                            Text="{x:Bind AlbumCountText}"
+                                            FontSize="10"
+                                            Foreground="{StaticResource TextMutedBrush}"
+                                            TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
                                 </Border>
                             </DataTemplate>
-                        </ListView.ItemTemplate>
-                    </ListView>
+                        </GridView.ItemTemplate>
+                    </GridView>
                 </Grid>
 
                 <!-- 4. PLAYLISTS VIEW -->

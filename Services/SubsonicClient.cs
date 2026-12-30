@@ -448,7 +448,7 @@ public sealed class SubsonicClient
             Name = GetStr(el, "name"),
             AlbumCount = GetInt(el, "albumCount"),
             CoverArt = coverArt,
-            CoverArtUrl = BuildCoverArtUrl(coverArt, 240),
+            CoverArtUrl = BuildCoverArtUrl(coverArt, 320),
             IsStarred = el.TryGetProperty("starred", out _)
         };
     }
