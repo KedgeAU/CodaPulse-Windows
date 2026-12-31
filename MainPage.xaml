@@ -8,7 +8,7 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:models="using:CodaPulse.Models"
     Background="{StaticResource BgPrimaryBrush}"
-    FontFamily="{StaticResource CodaMonoFont}"
+    FontFamily="{StaticResource CodaUiFont}"
     mc:Ignorable="d">
 
     <Grid>
@@ -21,7 +21,7 @@
         <Grid
             Grid.Column="0"
             Background="{StaticResource BgDeepBrush}"
-            BorderBrush="#24283B"
+            BorderBrush="{StaticResource DividerBrush}"
             BorderThickness="0,0,1,0"
             Padding="10,12,10,12">
             <Grid.RowDefinitions>
@@ -83,7 +83,7 @@
 
             <!-- Bottom Settings & Status Pill -->
             <StackPanel Grid.Row="1" Spacing="8">
-                <Border Height="1" Background="#24283B" Margin="4,0,4,4" />
+                <Border Height="1" Background="{StaticResource DividerBrush}" Margin="4,0,4,4" />
 
                 <Button x:Name="NavSettings" Style="{StaticResource NavButtonStyle}" Click="OnNavClick" Tag="Settings">
                     <StackPanel Orientation="Horizontal" Spacing="10">
@@ -177,6 +177,7 @@
                                 <TextBlock
                                     x:Name="NpTitleText"
                                     Text="Nothing Playing"
+                                    FontFamily="{StaticResource CodaHeadingFont}"
                                     FontSize="17"
                                     FontWeight="SemiBold"
                                     Foreground="{StaticResource TextPrimaryBrush}"
@@ -189,7 +190,7 @@
                                     Content="Select a track from your library"
                                     Click="OnNpArtistClick"
                                     Padding="0"
-                                    FontFamily="{StaticResource CodaMonoFont}"
+                                    FontFamily="{StaticResource CodaUiFont}"
                                     FontSize="13"
                                     Foreground="{StaticResource AccentPurpleBrush}" />
 
@@ -198,7 +199,7 @@
                                     Content=""
                                     Click="OnNpAlbumClick"
                                     Padding="0"
-                                    FontFamily="{StaticResource CodaMonoFont}"
+                                    FontFamily="{StaticResource CodaUiFont}"
                                     FontSize="12"
                                     Foreground="{StaticResource AccentBlueBrush}"
                                     Visibility="Collapsed" />
@@ -215,6 +216,7 @@
                                         <TextBlock
                                             x:Name="AudioBadgeText"
                                             Text="FLAC · 44.1 kHz"
+                                            FontFamily="{StaticResource CodaMonoFont}"
                                             FontSize="10"
                                             FontWeight="SemiBold"
                                             Foreground="{StaticResource AccentCyanBrush}" />
@@ -240,12 +242,14 @@
                                 <TextBlock
                                     x:Name="ElapsedText"
                                     Text="0:00"
+                                    FontFamily="{StaticResource CodaMonoFont}"
                                     FontSize="11"
                                     Foreground="{StaticResource TextMutedBrush}"
                                     HorizontalAlignment="Left" />
                                 <TextBlock
                                     x:Name="DurationText"
                                     Text="0:00"
+                                    FontFamily="{StaticResource CodaMonoFont}"
                                     FontSize="11"
                                     Foreground="{StaticResource TextMutedBrush}"
                                     HorizontalAlignment="Right" />
@@ -275,7 +279,7 @@
                                     CornerRadius="21"
                                     Padding="0"
                                     Background="{StaticResource CodaGradientBrush}"
-                                    Foreground="#12151E"
+                                    Foreground="{StaticResource OnAccentBrush}"
                                     BorderThickness="0"
                                     ToolTipService.ToolTip="Play / Pause">
                                     <FontIcon x:Name="PlayPauseIcon" Glyph="&#xE768;" FontSize="16" />
@@ -324,6 +328,7 @@
                                 <TextBlock
                                     x:Name="QueueCountText"
                                     Text="0 tracks"
+                                    FontFamily="{StaticResource CodaMonoFont}"
                                     FontSize="10"
                                     Foreground="{StaticResource TextMutedBrush}"
                                     HorizontalAlignment="Right"
@@ -377,7 +382,7 @@
                     </Grid.RowDefinitions>
 
                     <Grid Grid.Row="0" Margin="0,0,0,12">
-                        <TextBlock Text="Albums" FontSize="18" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                        <TextBlock x:Name="AlbumsHeadingText" Text="Albums" FontFamily="{StaticResource CodaHeadingFont}" FontSize="18" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center" />
                         <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right">
                             <Button Content="Newest" Tag="newest" Style="{StaticResource PillButtonStyle}" Click="OnAlbumSortClick" />
                             <Button Content="Recent" Tag="recent" Style="{StaticResource PillButtonStyle}" Click="OnAlbumSortClick" />
@@ -434,7 +439,7 @@
                         <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
 
-                    <TextBlock Grid.Row="0" Text="Artists" FontSize="18" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,12" />
+                    <TextBlock x:Name="ArtistsHeadingText" Grid.Row="0" Text="Artists" FontFamily="{StaticResource CodaHeadingFont}" FontSize="18" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,12" />
 
                     <GridView
                         x:Name="ArtistsGridView"
@@ -458,7 +463,7 @@
                                             Height="130"
                                             CornerRadius="6"
                                             Background="{StaticResource BgBaseBrush}"
-                                            BorderBrush="#2F354D"
+                                            BorderBrush="{StaticResource BorderSubtleBrush}"
                                             BorderThickness="1">
                                             <Grid>
                                                 <StackPanel
@@ -508,7 +513,7 @@
                         <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
 
-                    <TextBlock Grid.Row="0" Text="Playlists" FontSize="18" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,12" />
+                    <TextBlock x:Name="PlaylistsHeadingText" Grid.Row="0" Text="Playlists" FontFamily="{StaticResource CodaHeadingFont}" FontSize="18" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,12" />
 
                     <ListView
                         x:Name="PlaylistsListView"
@@ -555,7 +560,7 @@
                             Grid.Column="0"
                             PlaceholderText="Search artists, albums, tracks..."
                             KeyDown="OnSearchKeyDown"
-                            FontFamily="{StaticResource CodaMonoFont}"
+                            FontFamily="{StaticResource CodaUiFont}"
                             FontSize="12" />
                         <Button Grid.Column="1" Content="Search" Style="{StaticResource PrimaryButtonStyle}" Click="OnSearchClick" />
                     </Grid>
@@ -612,7 +617,7 @@
                     </Grid.RowDefinitions>
 
                     <Grid Grid.Row="0" Margin="0,0,0,12">
-                        <TextBlock Text="Liked Tracks" FontSize="18" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                        <TextBlock x:Name="LikedHeadingText" Text="Liked Tracks" FontFamily="{StaticResource CodaHeadingFont}" FontSize="18" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center" />
                         <Button Content="Play All" Style="{StaticResource PrimaryButtonStyle}" HorizontalAlignment="Right" Click="OnPlayAllLikedClick" />
                     </Grid>
 
@@ -665,7 +670,7 @@
                         <Button Grid.Column="0" Content="← Back" Style="{StaticResource PillButtonStyle}" Click="OnDetailBackClick" VerticalAlignment="Center" />
 
                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                            <TextBlock x:Name="DetailTitleText" Text="" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
+                            <TextBlock x:Name="DetailTitleText" Text="" FontFamily="{StaticResource CodaHeadingFont}" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
                             <TextBlock x:Name="DetailSubtitleText" Text="" FontSize="11" Foreground="{StaticResource AccentPurpleBrush}" TextTrimming="CharacterEllipsis" />
                         </StackPanel>
 
@@ -741,7 +746,44 @@
                 <!-- 8. SETTINGS VIEW -->
                 <ScrollViewer x:Name="SettingsView" Visibility="Collapsed">
                     <StackPanel Spacing="16" MaxWidth="560" HorizontalAlignment="Left">
-                        <TextBlock Text="Settings" FontSize="18" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" />
+                        <TextBlock x:Name="SettingsHeadingText" Text="Settings" FontFamily="{StaticResource CodaHeadingFont}" FontSize="18" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" />
+
+                        <!-- Appearance / Theme Card -->
+                        <Border
+                            Background="{StaticResource BgDeepBrush}"
+                            BorderBrush="{StaticResource BorderSubtleBrush}"
+                            BorderThickness="1"
+                            CornerRadius="12"
+                            Padding="16">
+                            <StackPanel Spacing="10">
+                                <TextBlock Text="APPEARANCE" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource AccentCyanBrush}" />
+                                <TextBlock
+                                    Text="Switch between Tokyo Storm (default personal fleet palette) and Basalt (warm brass &amp; steel-teal)."
+                                    FontSize="11"
+                                    Foreground="{StaticResource TextMutedBrush}"
+                                    TextWrapping="Wrap" />
+
+                                <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                                    <ComboBox
+                                        x:Name="ThemeComboBox"
+                                        Header="Theme"
+                                        Width="220"
+                                        FontFamily="{StaticResource CodaUiFont}"
+                                        FontSize="12"
+                                        SelectionChanged="OnThemeSelectionChanged">
+                                        <ComboBoxItem Content="Tokyo Storm" Tag="Tokyo Storm" />
+                                        <ComboBoxItem Content="Basalt" Tag="Basalt" />
+                                    </ComboBox>
+                                    <TextBlock
+                                        x:Name="ThemeStatusMsg"
+                                        Text=""
+                                        FontSize="11"
+                                        Foreground="{StaticResource TextMutedBrush}"
+                                        VerticalAlignment="Bottom"
+                                        Margin="0,0,0,8" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
 
                         <!-- Subsonic Server Card -->
                         <Border
@@ -788,7 +830,7 @@
                                     <TextBlock x:Name="HubStatusMsg" Text="" FontSize="11" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" />
                                 </StackPanel>
 
-                                <TextBlock x:Name="DeviceIdText" Text="" FontSize="10" Foreground="{StaticResource TextMutedBrush}" />
+                                <TextBlock x:Name="DeviceIdText" Text="" FontFamily="{StaticResource CodaMonoFont}" FontSize="10" Foreground="{StaticResource TextMutedBrush}" />
                             </StackPanel>
                         </Border>
                     </StackPanel>
@@ -800,7 +842,7 @@
                 x:Name="RemoteSessionBar"
                 Grid.Row="1"
                 Visibility="Collapsed"
-                Background="#151926"
+                Background="{StaticResource RemoteBarBgBrush}"
                 BorderBrush="{StaticResource AccentCyanBrush}"
                 BorderThickness="0,1,0,0"
                 Padding="16,8">
@@ -846,7 +888,7 @@
                 Grid.Row="2"
                 Visibility="Collapsed"
                 Background="{StaticResource BgDeepBrush}"
-                BorderBrush="#24283B"
+                BorderBrush="{StaticResource DividerBrush}"
                 BorderThickness="0,1,0,0"
                 Padding="14,6">
                 <Grid ColumnSpacing="10">

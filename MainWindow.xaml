@@ -20,7 +20,7 @@
             x:Name="AppTitleBar"
             Grid.Row="0"
             Background="{StaticResource BgDeepBrush}"
-            BorderBrush="#24283B"
+            BorderBrush="{StaticResource DividerBrush}"
             BorderThickness="0,0,0,1">
             <StackPanel
                 Orientation="Horizontal"
@@ -31,13 +31,15 @@
                     <Image Source="ms-appx:///Assets/AppIcon.png" Stretch="UniformToFill" />
                 </Border>
                 <TextBlock
+                    x:Name="TitleBarBrandText"
                     Text="CodaPulse"
-                    FontFamily="{StaticResource CodaMonoFont}"
+                    FontFamily="{StaticResource CodaHeadingFont}"
                     FontWeight="SemiBold"
                     FontSize="12"
                     Foreground="{StaticResource TextPrimaryBrush}"
                     VerticalAlignment="Center" />
                 <TextBlock
+                    x:Name="TitleBarSepText"
                     Text="·"
                     FontFamily="{StaticResource CodaMonoFont}"
                     FontSize="12"

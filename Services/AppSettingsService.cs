@@ -23,6 +23,7 @@ public sealed class AppSettingsService
     private const string KeyWindowHeightDip = "WindowHeightDip";
     private const string KeyWindowX = "WindowX";
     private const string KeyWindowY = "WindowY";
+    private const string KeyTheme = "Theme";
 
     private readonly Dictionary<string, string> _fallbackStore = new(StringComparer.OrdinalIgnoreCase);
     private readonly string _fallbackPath;
@@ -125,6 +126,12 @@ public sealed class AppSettingsService
     {
         get => int.TryParse(GetString(KeyWindowY, string.Empty), out var v) ? v : null;
         set => SetString(KeyWindowY, value.HasValue ? value.Value.ToString() : string.Empty);
+    }
+
+    public string Theme
+    {
+        get => ThemeService.NormalizeThemeName(GetString(KeyTheme, ThemeService.TokyoStorm));
+        set => SetString(KeyTheme, ThemeService.NormalizeThemeName(value));
     }
 
     public bool HasSubsonicCredentials =>

@@ -32,6 +32,8 @@ public sealed partial class MainWindow : Window
         SetTitleBar(AppTitleBar);
 
         ConfigureWindowChrome();
+        ApplyTitleBarTheme();
+        ThemeService.ThemeChanged += OnThemeChanged;
 
         Activated += (_, args) =>
         {
@@ -40,9 +42,43 @@ public sealed partial class MainWindow : Window
         };
 
         AppWindow.Closing += (_, _) => PersistWindowBounds();
-        Closed += (_, _) => PersistWindowBounds();
+        Closed += (_, _) =>
+        {
+            ThemeService.ThemeChanged -= OnThemeChanged;
+            PersistWindowBounds();
+        };
 
         RootFrame.Navigate(typeof(MainPage), this);
+    }
+
+    private void OnThemeChanged(string _) => ApplyTitleBarTheme();
+
+    private void ApplyTitleBarTheme()
+    {
+        TitleBarBrandText.FontFamily = ThemeService.HeadingFont;
+        TitleBarSepText.FontFamily = ThemeService.MonoFont;
+        TitleBarTrackText.FontFamily = ThemeService.MonoFont;
+
+        try
+        {
+            if (AppWindowTitleBar.IsCustomizationSupported())
+            {
+                var tb = AppWindow.TitleBar;
+                tb.PreferredHeightOption = TitleBarHeightOption.Standard;
+                tb.ButtonBackgroundColor = Colors.Transparent;
+                tb.ButtonInactiveBackgroundColor = Colors.Transparent;
+                tb.ButtonForegroundColor = ThemeService.GetBrushColor("TextBodyBrush", Color.FromArgb(255, 0xA9, 0xB1, 0xD6));
+                tb.ButtonInactiveForegroundColor = ThemeService.GetBrushColor("TextMutedBrush", Color.FromArgb(255, 0x56, 0x5F, 0x89));
+                tb.ButtonHoverBackgroundColor = ThemeService.GetBrushColor("SurfaceCardBrush", Color.FromArgb(255, 0x29, 0x2E, 0x42));
+                tb.ButtonHoverForegroundColor = ThemeService.GetBrushColor("TextPrimaryBrush", Color.FromArgb(255, 0xC0, 0xCA, 0xF5));
+                tb.ButtonPressedBackgroundColor = ThemeService.GetBrushColor("BorderStrongBrush", Color.FromArgb(255, 0x41, 0x48, 0x68));
+                tb.ButtonPressedForegroundColor = ThemeService.GetBrushColor("TextPrimaryBrush", Color.FromArgb(255, 0xC0, 0xCA, 0xF5));
+            }
+        }
+        catch
+        {
+            // Graceful fallback if AppWindow customization is unavailable
+        }
     }
 
     public void UpdateTitleBarSubtitle(string text)
@@ -86,20 +122,6 @@ public sealed partial class MainWindow : Window
             }
 
             RestoreOrApplyDefaultBounds(scale, minW, minH);
-
-            if (AppWindowTitleBar.IsCustomizationSupported())
-            {
-                var tb = AppWindow.TitleBar;
-                tb.PreferredHeightOption = TitleBarHeightOption.Standard;
-                tb.ButtonBackgroundColor = Colors.Transparent;
-                tb.ButtonInactiveBackgroundColor = Colors.Transparent;
-                tb.ButtonForegroundColor = Color.FromArgb(255, 0xA9, 0xB1, 0xD6);
-                tb.ButtonInactiveForegroundColor = Color.FromArgb(255, 0x56, 0x5F, 0x89);
-                tb.ButtonHoverBackgroundColor = Color.FromArgb(255, 0x29, 0x2E, 0x42);
-                tb.ButtonHoverForegroundColor = Color.FromArgb(255, 0xC0, 0xCA, 0xF5);
-                tb.ButtonPressedBackgroundColor = Color.FromArgb(255, 0x41, 0x48, 0x68);
-                tb.ButtonPressedForegroundColor = Color.FromArgb(255, 0xC0, 0xCA, 0xF5);
-            }
         }
         catch
         {

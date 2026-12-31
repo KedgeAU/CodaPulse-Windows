@@ -1,3 +1,4 @@
+using CodaPulse.Services;
 using Microsoft.UI;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -16,10 +17,11 @@ public sealed class WaveformSeekBar : Grid
 
     private double _progress;
     private bool _isDragging;
+    private bool _isHover;
     private string _seed = string.Empty;
 
-    private static readonly SolidColorBrush UnplayedBrush = new(Color.FromArgb(255, 0x2F, 0x35, 0x4D));
-    private static readonly SolidColorBrush HoverUnplayedBrush = new(Color.FromArgb(255, 0x41, 0x48, 0x68));
+    private readonly SolidColorBrush _unplayedBrush = new(ThemeService.WaveformUnplayedColor);
+    private readonly SolidColorBrush _hoverUnplayedBrush = new(ThemeService.WaveformHoverColor);
 
     public event Action<double>? SeekRequested;
 
@@ -49,7 +51,7 @@ public sealed class WaveformSeekBar : Grid
                 RadiusY = 1.5,
                 Margin = new Thickness(1, 0, 1, 0),
                 VerticalAlignment = VerticalAlignment.Center,
-                Fill = UnplayedBrush,
+                Fill = _unplayedBrush,
                 Height = 8
             };
             SetColumn(rect, i);
@@ -63,8 +65,31 @@ public sealed class WaveformSeekBar : Grid
         PointerMoved += OnPointerMoved;
         PointerReleased += OnPointerReleased;
         PointerCaptureLost += (_, _) => _isDragging = false;
-        PointerEntered += (_, _) => UpdateBarVisuals(isHover: true);
-        PointerExited += (_, _) => UpdateBarVisuals(isHover: false);
+        PointerEntered += (_, _) =>
+        {
+            _isHover = true;
+            UpdateBarVisuals(isHover: true);
+        };
+        PointerExited += (_, _) =>
+        {
+            _isHover = false;
+            UpdateBarVisuals(isHover: false);
+        };
+        Loaded += (_, _) =>
+        {
+            ThemeService.ThemeChanged += OnThemeChanged;
+            ApplyThemeColors();
+        };
+        Unloaded += (_, _) => ThemeService.ThemeChanged -= OnThemeChanged;
+    }
+
+    private void OnThemeChanged(string _) => ApplyThemeColors();
+
+    public void ApplyThemeColors()
+    {
+        _unplayedBrush.Color = ThemeService.WaveformUnplayedColor;
+        _hoverUnplayedBrush.Color = ThemeService.WaveformHoverColor;
+        UpdateBarVisuals(_isHover);
     }
 
     public void SetTrackSeed(string? trackId)
@@ -141,32 +166,34 @@ public sealed class WaveformSeekBar : Grid
             }
             else
             {
-                _bars[i].Fill = isHover ? HoverUnplayedBrush : UnplayedBrush;
+                _bars[i].Fill = isHover ? _hoverUnplayedBrush : _unplayedBrush;
             }
         }
     }
 
     private static Color SampleGradient(double t)
     {
-        // #BB9AF7 -> #7AA2F7 -> #7DCFFF
+        var c0 = ThemeService.GradientStartColor;
+        var c1 = ThemeService.GradientMidColor;
+        var c2 = ThemeService.GradientEndColor;
         t = Math.Clamp(t, 0.0, 1.0);
         if (t < 0.5)
         {
             var k = t * 2.0;
             return Color.FromArgb(
                 255,
-                (byte)(0xBB + (0x7A - 0xBB) * k),
-                (byte)(0x9A + (0xA2 - 0x9A) * k),
-                (byte)(0xF7 + (0xF7 - 0xF7) * k));
+                (byte)(c0.R + (c1.R - c0.R) * k),
+                (byte)(c0.G + (c1.G - c0.G) * k),
+                (byte)(c0.B + (c1.B - c0.B) * k));
         }
         else
         {
             var k = (t - 0.5) * 2.0;
             return Color.FromArgb(
                 255,
-                (byte)(0x7A + (0x7D - 0x7A) * k),
-                (byte)(0xA2 + (0xCF - 0xA2) * k),
-                (byte)(0xF7 + (0xFF - 0xF7) * k));
+                (byte)(c1.R + (c2.R - c1.R) * k),
+                (byte)(c1.G + (c2.G - c1.G) * k),
+                (byte)(c1.B + (c2.B - c1.B) * k));
         }
     }
 }

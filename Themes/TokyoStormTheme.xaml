@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Tokyo Night Storm Surfaces & Borders -->
+    <Color x:Key="ThemeBgDeepColor">#12151E</Color>
+    <Color x:Key="ThemeBgPrimaryColor">#1A1B26</Color>
+    <Color x:Key="ThemeBgBaseColor">#24283B</Color>
+    <Color x:Key="ThemeSurfaceCardColor">#292E42</Color>
+    <Color x:Key="ThemeBorderSubtleColor">#333A54</Color>
+    <Color x:Key="ThemeBorderStrongColor">#414868</Color>
+    <Color x:Key="ThemeDividerColor">#24283B</Color>
+    <Color x:Key="ThemeRemoteBarBgColor">#151926</Color>
+
+    <!-- Tokyo Night Storm Typography Colors -->
+    <Color x:Key="ThemeTextPrimaryColor">#C0CAF5</Color>
+    <Color x:Key="ThemeTextBodyColor">#A9B1D6</Color>
+    <Color x:Key="ThemeTextMutedColor">#565F89</Color>
+    <Color x:Key="ThemeOnAccentColor">#12151E</Color>
+
+    <!-- Tokyo Night Storm Accents & States -->
+    <Color x:Key="ThemeAccentPurpleColor">#BB9AF7</Color>
+    <Color x:Key="ThemeAccentBlueColor">#7AA2F7</Color>
+    <Color x:Key="ThemeAccentCyanColor">#7DCFFF</Color>
+    <Color x:Key="ThemeAccentGreenColor">#9ECE6A</Color>
+    <Color x:Key="ThemeAccentAmberColor">#FF9E64</Color>
+    <Color x:Key="ThemeAccentRedColor">#F7768E</Color>
+
+    <!-- Waveform & Gradient Stops -->
+    <Color x:Key="ThemeGradientStartColor">#BB9AF7</Color>
+    <Color x:Key="ThemeGradientMidColor">#7AA2F7</Color>
+    <Color x:Key="ThemeGradientEndColor">#7DCFFF</Color>
+    <Color x:Key="ThemeWaveformUnplayedColor">#2F354D</Color>
+    <Color x:Key="ThemeWaveformHoverColor">#414868</Color>
+
+    <!-- Typography -->
+    <FontFamily x:Key="ThemeHeadingFont">JetBrains Mono Nerd Font, JetBrains Mono, Consolas</FontFamily>
+    <FontFamily x:Key="ThemeUiFont">JetBrains Mono Nerd Font, JetBrains Mono, Consolas</FontFamily>
+    <FontFamily x:Key="ThemeMonoFont">JetBrains Mono Nerd Font, JetBrains Mono, Consolas</FontFamily>
+</ResourceDictionary>

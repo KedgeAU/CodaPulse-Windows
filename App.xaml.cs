@@ -1,4 +1,5 @@
-﻿using Microsoft.UI.Xaml;
+﻿using CodaPulse.Services;
+using Microsoft.UI.Xaml;
 
 namespace CodaPulse;
 
@@ -18,6 +19,9 @@ public partial class App : Application
     {
         try
         {
+            var settings = new AppSettingsService();
+            ThemeService.ApplyTheme(settings.Theme);
+
             _window = new MainWindow();
             _window.Activate();
         }

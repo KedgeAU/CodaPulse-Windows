@@ -24,19 +24,20 @@ public sealed partial class MainPage : Page
     private string _previousNav = "Albums";
     private string _albumSort = "newest";
     private bool _suppressVolumeChange;
+    private bool _suppressThemeChange;
 
     private List<Track> _detailTracks = new();
     private List<Track> _likedTracks = new();
     private List<Track> _searchTracks = new();
 
-    private static readonly SolidColorBrush NavActiveBg = new(Color.FromArgb(255, 0x24, 0x28, 0x3B));
-    private static readonly SolidColorBrush NavActiveFg = new(Color.FromArgb(255, 0xC0, 0xCA, 0xF5));
-    private static readonly SolidColorBrush NavInactiveFg = new(Color.FromArgb(255, 0xA9, 0xB1, 0xD6));
-    private static readonly SolidColorBrush AccentBlue = new(Color.FromArgb(255, 0x7A, 0xA2, 0xF7));
-    private static readonly SolidColorBrush AccentRed = new(Color.FromArgb(255, 0xF7, 0x76, 0x8E));
-    private static readonly SolidColorBrush AccentGreen = new(Color.FromArgb(255, 0x9E, 0xCE, 0x6A));
-    private static readonly SolidColorBrush AccentAmber = new(Color.FromArgb(255, 0xFF, 0x9E, 0x64));
-    private static readonly SolidColorBrush TextMuted = new(Color.FromArgb(255, 0x56, 0x5F, 0x89));
+    private static SolidColorBrush NavActiveBg => ThemeService.GetBrush("BgBaseBrush", Color.FromArgb(255, 0x24, 0x28, 0x3B));
+    private static SolidColorBrush NavActiveFg => ThemeService.GetBrush("TextPrimaryBrush", Color.FromArgb(255, 0xC0, 0xCA, 0xF5));
+    private static SolidColorBrush NavInactiveFg => ThemeService.GetBrush("TextBodyBrush", Color.FromArgb(255, 0xA9, 0xB1, 0xD6));
+    private static SolidColorBrush AccentBlue => ThemeService.GetBrush("AccentBlueBrush", Color.FromArgb(255, 0x7A, 0xA2, 0xF7));
+    private static SolidColorBrush AccentRed => ThemeService.GetBrush("AccentRedBrush", Color.FromArgb(255, 0xF7, 0x76, 0x8E));
+    private static SolidColorBrush AccentGreen => ThemeService.GetBrush("AccentGreenBrush", Color.FromArgb(255, 0x9E, 0xCE, 0x6A));
+    private static SolidColorBrush AccentAmber => ThemeService.GetBrush("AccentAmberBrush", Color.FromArgb(255, 0xFF, 0x9E, 0x64));
+    private static SolidColorBrush TextMuted => ThemeService.GetBrush("TextMutedBrush", Color.FromArgb(255, 0x56, 0x5F, 0x89));
 
     public MainPage()
     {
@@ -49,8 +50,10 @@ public sealed partial class MainPage : Page
 
         WireEvents();
         LoadSettingsIntoForm();
+        ApplyPageThemeVisuals();
         UpdateNavHighlight("NowPlaying");
 
+        ThemeService.ThemeChanged += OnThemeChanged;
         Loaded += OnPageLoaded;
         Unloaded += OnPageUnloaded;
     }
@@ -108,6 +111,7 @@ public sealed partial class MainPage : Page
 
     private void OnPageUnloaded(object sender, RoutedEventArgs e)
     {
+        ThemeService.ThemeChanged -= OnThemeChanged;
         if (_hostWindow is not null)
         {
             _hostWindow.WindowActiveChanged -= OnHostWindowActiveChanged;
@@ -116,8 +120,64 @@ public sealed partial class MainPage : Page
         _playback.Dispose();
     }
 
+    private void OnThemeChanged(string _) => ApplyPageThemeVisuals();
+
+    private void ApplyPageThemeVisuals()
+    {
+        var headingFont = ThemeService.HeadingFont;
+        var uiFont = ThemeService.UiFont;
+        var monoFont = ThemeService.MonoFont;
+
+        FontFamily = uiFont;
+
+        NpTitleText.FontFamily = headingFont;
+        AlbumsHeadingText.FontFamily = headingFont;
+        ArtistsHeadingText.FontFamily = headingFont;
+        PlaylistsHeadingText.FontFamily = headingFont;
+        LikedHeadingText.FontFamily = headingFont;
+        DetailTitleText.FontFamily = headingFont;
+        SettingsHeadingText.FontFamily = headingFont;
+
+        NavNowPlaying.FontFamily = uiFont;
+        NavAlbums.FontFamily = uiFont;
+        NavArtists.FontFamily = uiFont;
+        NavPlaylists.FontFamily = uiFont;
+        NavSearch.FontFamily = uiFont;
+        NavLiked.FontFamily = uiFont;
+        NavSettings.FontFamily = uiFont;
+        NpArtistLink.FontFamily = uiFont;
+        NpAlbumLink.FontFamily = uiFont;
+        SearchInputBox.FontFamily = uiFont;
+        ThemeComboBox.FontFamily = uiFont;
+
+        StatusText.FontFamily = monoFont;
+        AudioBadgeText.FontFamily = monoFont;
+        ElapsedText.FontFamily = monoFont;
+        DurationText.FontFamily = monoFont;
+        QueueCountText.FontFamily = monoFont;
+        DeviceIdText.FontFamily = monoFont;
+        ServerUrlBox.FontFamily = monoFont;
+        UsernameBox.FontFamily = monoFont;
+        PasswordBox.FontFamily = monoFont;
+        HubUrlBox.FontFamily = monoFont;
+        DeviceNameBox.FontFamily = monoFont;
+        HubTokenBox.FontFamily = monoFont;
+
+        UpdateNavHighlight(_activeNav);
+        UpdatePlaybackControls();
+        if (_playback.CurrentTrack is not null)
+        {
+            UpdateLikeVisual(_playback.CurrentTrack.IsStarred);
+        }
+    }
+
     private void LoadSettingsIntoForm()
     {
+        _suppressThemeChange = true;
+        var savedTheme = _settings.Theme;
+        ThemeComboBox.SelectedIndex = string.Equals(savedTheme, ThemeService.Basalt, StringComparison.OrdinalIgnoreCase) ? 1 : 0;
+        _suppressThemeChange = false;
+
         ServerUrlBox.Text = _settings.ServerUrl;
         UsernameBox.Text = _settings.Username;
         PasswordBox.Password = _settings.GetSubsonicPassword();
@@ -651,6 +711,18 @@ public sealed partial class MainPage : Page
     }
 
     // ==================== SETTINGS ====================
+
+    private void OnThemeSelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_suppressThemeChange || _settings is null) return;
+        if (ThemeComboBox.SelectedItem is ComboBoxItem item && item.Tag is string themeName)
+        {
+            _settings.Theme = themeName;
+            ThemeService.ApplyTheme(themeName);
+            ThemeStatusMsg.Text = $"Applied {ThemeService.CurrentTheme}";
+            ThemeStatusMsg.Foreground = AccentGreen;
+        }
+    }
 
     private async void OnSaveSubsonicClick(object sender, RoutedEventArgs e)
     {
